@@ -1,7 +1,3 @@
-/**
- * Setup.gs - the "CISCO" menu, the Sheet tabs, the Google Form and fake test data.
- */
-
 var TIME_ZONE = 'Asia/Manila';
 
 var TYPED_COLUMNS = ['Event ID', 'Activity Code', 'Event Title', 'Nature of Activity',
@@ -44,7 +40,6 @@ function onOpen() {
     .addToUi();
 }
 
-/** Safe to run again: it only creates what is not there yet. */
 function setUp() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone(TIME_ZONE);
@@ -58,7 +53,6 @@ function setUp() {
   }
   if (!settingValue_('Form link')) {
     var form = createForm_();
-    // A copy of all answers also appears in a "Form Responses" tab.
     form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
     settings.getRange('B3').setValue(form.getEditUrl());
   }

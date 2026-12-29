@@ -1,9 +1,3 @@
-/**
- * Events.gs - reads the Events tab and the form answers,
- * prepares an event and updates statuses.
- */
-
-/** Reads one row of the Events tab into an object. */
 function readEvent_(sheet, row) {
   var width = sheet.getLastColumn();
   var headers = sheet.getRange(1, 1, 1, width).getDisplayValues()[0];
@@ -62,7 +56,6 @@ function getForm_() {
   return FormApp.openById(id);
 }
 
-/** Gives the event an ID if it has none. */
 function ensureId_(event) {
   if (event['Event ID']) return;
   var idColumn = event.headers.indexOf('Event ID') + 1;
@@ -74,7 +67,11 @@ function ensureId_(event) {
   writeCell_(event, 'Event ID', 'E' + ('00' + (highest + 1)).slice(-3));
 }
 
-/** The event's Drive folder: "Activity Approvals / Month Year - Name". */
+function childFolder_(parent, name) {
+  var found = parent.getFoldersByName(name);
+  return found.hasNext() ? found.next() : parent.createFolder(name);
+}
+
 function eventFolder_(event) {
   var savedId = idFromLink_(event['Folder Link']);
   if (savedId) return DriveApp.getFolderById(savedId);
@@ -83,15 +80,13 @@ function eventFolder_(event) {
   var main = DriveApp.getFolderById(idFromLink_(settingValue_('Main folder link')));
   var tz = event.sheet.getParent().getSpreadsheetTimeZone();
   var month = Utilities.formatDate(
-    Utilities.parseDate(event.start, tz, 'yyyy-MM-dd'), tz, 'MMMM yyyy');
-  var name = month + ' - ' + event['Event Title'];
-  var found = main.getFoldersByName(name);
-  var folder = found.hasNext() ? found.next() : main.createFolder(name);
+    Utilities.parseDate(event.start, tz, 'yyyy-MM-dd'), tz, 'MMMMyyyy');
+  var semester = childFolder_(main, semesterName(event.start));
+  var folder = childFolder_(semester, month + ' - ' + event['Event Title']);
   writeCell_(event, 'Folder Link', folder.getUrl());
   return folder;
 }
 
-/** A form link with the Event ID and objectives already typed in. */
 function prefilledLink_(event) {
   var form = getForm_();
   var values = {};
@@ -129,7 +124,7 @@ function prepareSelectedEvent() {
  */
 function allAnswers_() {
   var byEvent = {};
-  getForm_().getResponses().forEach(function (response) { // oldest first
+  getForm_().getResponses().forEach(function (response) {
     var given = {};
     response.getItemResponses().forEach(function (itemResponse) {
       var value = itemResponse.getResponse();
@@ -154,7 +149,6 @@ function allAnswers_() {
   return byEvent;
 }
 
-/** Writes Due Date, Status and Missing Items for one event. */
 function refreshStatus_(event, answers, schoolDays) {
   var given = answers[event['Event ID'].toUpperCase()];
   var due = dueDate(event.end, schoolDays);

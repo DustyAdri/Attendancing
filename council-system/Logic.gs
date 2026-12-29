@@ -1,8 +1,3 @@
-/**
- * Logic.gs - rules only (school days, due dates, missing items).
- * Nothing here talks to Google, so it can be tested on a computer.
- */
-
 var DUE_SCHOOL_DAYS = 6;
 var MAX_OBJECTIVES = 5;
 
@@ -23,7 +18,6 @@ var CALENDAR_2026_2027 = {
   '2027-07': '1-2,5-9,12-16'
 };
 
-/** Returns every school day as 'yyyy-MM-dd' text, in order. */
 function expandCalendar(calendar) {
   var days = [];
   Object.keys(calendar).sort().forEach(function (month) {
@@ -50,6 +44,12 @@ function dueDate(endDate, schoolDays) {
   return after.length >= DUE_SCHOOL_DAYS ? after[DUE_SCHOOL_DAYS - 1] : '';
 }
 
+/** August-December is 1st Semester, January-May is 2nd, June-July is Summer. */
+function semesterName(isoDate) {
+  var month = Number(isoDate.slice(5, 7));
+  return month >= 8 ? '1st Semester' : month <= 5 ? '2nd Semester' : 'Summer';
+}
+
 function clean(value) {
   return String(value === null || value === undefined ? '' : value).trim();
 }
@@ -62,14 +62,12 @@ function lines(value) {
   return clean(value).split(/\r?\n/).map(clean).filter(function (l) { return l !== ''; });
 }
 
-/** Numbered list: "1) ..." on each line. Removes numbers the writer already typed. */
 function numbered(value) {
   return lines(value).map(function (line, i) {
     return (i + 1) + ') ' + line.replace(/^(\d+[.)]|[-•*])\s+/, '');
   }).join('\n');
 }
 
-/** '1,500.50', 'PHP 1500' or '₱1500' -> number. Anything unclear -> null. */
 function parseAmount(value) {
   var t = clean(value).replace(/^(₱|php|p)\s*/i, '').replace(/,/g, '');
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : null;
@@ -132,10 +130,6 @@ function parseMoneyList(value, partNames, listName) {
   return result;
 }
 
-/**
- * Turns one event row and the form answers into the text for the report.
- * event and answers are plain objects. Returns { text, tables, missingList }.
- */
 function buildReport(event, answers, photoCount) {
   var gaps = [];
   function need(value, label) {

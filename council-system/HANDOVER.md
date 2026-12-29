@@ -38,6 +38,20 @@ Sign in with the owner account first.
    - Compare it with your old report: logo, tables, page size (8.5 x 13) and signature lines.
    - Copy the link of the Google Docs version. Paste it in **Settings > Report template link**.
 
+## Use your existing event folders
+
+Event folders are saved as **main folder > 1st Semester or 2nd Semester > MonthYear - Title**,
+for example `August2026 - Title`. June and July events go to a **Summer** folder.
+
+To use the folders you already have:
+
+1. Open the folder that holds **1st Semester** and **2nd Semester**, and copy its link.
+2. Paste it in **Settings > Main folder link**, replacing the one there.
+3. The system account needs **Editor** access to that folder.
+
+If a folder for the event already exists, the name must match exactly or a new one is made.
+For a new school year, make a new main folder and paste its link, so the years do not mix.
+
 ## Every event
 
 1. In the **Events** tab, type one row: all columns up to Objective 5.

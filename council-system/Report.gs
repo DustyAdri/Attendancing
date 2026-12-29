@@ -1,8 +1,3 @@
-/**
- * Report.gs - fills a copy of the report template and saves it in the event folder.
- * It adds no signatures and sends nothing to anyone.
- */
-
 function makeReportForSelectedEvent() {
   var event = selectedEvent_();
   if (!event['Event ID']) throw new Error('Run "2. Prepare the selected event" first.');
@@ -26,7 +21,7 @@ function makeReportForSelectedEvent() {
     'Post-Activity Report - ' + event['Event Title'] + ' (' + stamp + ')', folder);
   var doc = DocumentApp.openById(copy.getId());
   var body = doc.getBody();
-  body.setMarginTop(36); // 0.5 inch (72 points = 1 inch)
+  body.setMarginTop(36); // 0.5 inch
 
   report.tables.forEach(function (table) { fillRows_(body, table.tokens, table.rows); });
   Object.keys(report.text).forEach(function (token) {
@@ -49,7 +44,6 @@ function makeReportForSelectedEvent() {
       'collect the signatures.'));
 }
 
-/** Replaces {{TOKEN}} and keeps the text style of the template. */
 function replaceToken_(element, token, value) {
   var pattern = '\\{\\{' + token + '\\}\\}';
   var found = element.findText(pattern);
@@ -70,7 +64,6 @@ function replaceToken_(element, token, value) {
   }
 }
 
-/** Copies the template row once for each item, then removes the template row. */
 function fillRows_(body, tokens, rows) {
   var found = body.findText('\\{\\{' + tokens[0] + '\\}\\}');
   if (!found) throw new Error('The template has no {{' + tokens[0] + '}} row.');
@@ -87,7 +80,6 @@ function fillRows_(body, tokens, rows) {
   row.removeFromParent();
 }
 
-/** Copies uploaded photos into "Photos" inside the event folder. */
 function copyPhotos_(fileIds, eventFolder) {
   var result = { images: [], problems: [] };
   if (!fileIds.length) return result;
@@ -139,7 +131,6 @@ function insertPhotos_(body, files) {
   if (added) removeBlankLines_(body, body.getChildIndex(paragraph) + 1);
 }
 
-/** Removes template rows left with only a number, such as "2)" or "3)". */
 function removeSpareRows_(body) {
   body.getTables().forEach(function (table) {
     for (var r = table.getNumRows() - 1; r >= 0; r--) {
