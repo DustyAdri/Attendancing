@@ -1,5 +1,8 @@
 var DUE_SCHOOL_DAYS = 6;
 var MAX_OBJECTIVES = 5;
+var MIN_PHOTOS = 4;
+var SIGNATURE_PAIRS = 7; // spare two-name rows built into the template
+var MAX_HEADS = 2 + SIGNATURE_PAIRS * 2;
 
 // School days of AY 2026-2027, from the academic calendar (checked by the Secretary).
 // "10-15" means the 10th to the 15th. Sundays are never listed.
@@ -42,6 +45,33 @@ function dueDate(endDate, schoolDays) {
   if (first - end > 14 * 24 * 60 * 60 * 1000) return ''; // long before the calendar starts
   var after = schoolDays.filter(function (d) { return d > endDate; });
   return after.length >= DUE_SCHOOL_DAYS ? after[DUE_SCHOOL_DAYS - 1] : '';
+}
+
+/** Project heads typed in one cell, split by ";" or a new line. */
+function headList(value) {
+  return clean(value).split(/;|\r?\n/).map(clean).filter(function (n) { return n !== ''; });
+}
+
+/**
+ * The first head signs beside the Secretary. The others go two per row, and a
+ * last single one in the middle. "remove" lists the template rows not needed.
+ */
+function signatureSlots(heads) {
+  var fill = { SIGN_HEAD: heads[0] || missing('Project Head') };
+  var remove = [];
+  var others = heads.slice(1, MAX_HEADS);
+  var pairs = Math.floor(others.length / 2);
+  for (var n = 1; n <= SIGNATURE_PAIRS; n++) {
+    if (n <= pairs) {
+      fill['SIGN_A' + n] = others[(n - 1) * 2];
+      fill['SIGN_B' + n] = others[(n - 1) * 2 + 1];
+    } else {
+      remove.push('SIGN_A' + n);
+    }
+  }
+  if (others.length % 2) fill.SIGN_SINGLE = others[others.length - 1];
+  else remove.push('SIGN_SINGLE');
+  return { fill: fill, remove: remove };
 }
 
 /** August-December is 1st Semester, January-May is 2nd, June-July is Summer. */
@@ -145,10 +175,12 @@ function buildReport(event, answers, photoCount) {
     return missing(label);
   }
 
+  var heads = headList(event['Project Head']);
   var text = {
     CODE: need(event['Activity Code'], 'Activity Code'),
     NATURE: need(event['Nature of Activity'], 'Nature of Activity'),
-    HEAD: need(event['Project Head'], 'Project Head'),
+    HEAD: need(heads.join(', '), 'Project Head'),
+    SECRETARY: need(answers.name, 'Secretary name ("Your name" in the form)'),
     CONTACT: need(event['Contact No'], 'Contact No'),
     TITLE: need(event['Event Title'], 'Event Title'),
     DATE: need(event['Date text'], 'Date'),
@@ -203,7 +235,15 @@ function buildReport(event, answers, photoCount) {
     ? missing('balance')
     : money(Math.round((income.total - expenses.total) * 100) / 100);
 
-  if (!photoCount) gaps.push('Photos');
+  if (photoCount < MIN_PHOTOS) {
+    gaps.push('Photos: at least ' + MIN_PHOTOS + ' needed, found ' + photoCount);
+  }
+
+  var signatures = signatureSlots(heads);
+  Object.keys(signatures.fill).forEach(function (token) { text[token] = signatures.fill[token]; });
+  if (heads.length > MAX_HEADS) {
+    gaps.push('Only ' + MAX_HEADS + ' project heads fit in the signatures, add the rest by hand');
+  }
 
   return {
     text: text,
@@ -213,7 +253,8 @@ function buildReport(event, answers, photoCount) {
       { tokens: ['SOURCE', 'INCOME_DESC', 'INCOME_AMT'], rows: income.rows },
       { tokens: ['OR_NO', 'ITEM', 'EXP_DESC', 'EXP_AMT'], rows: expenses.rows }
     ],
-    missingList: gaps
+    missingList: gaps,
+    removeSlots: signatures.remove
   };
 }
 

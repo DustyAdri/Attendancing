@@ -56,6 +56,9 @@ For a new school year, make a new main folder and paste its link, so the years d
 
 1. In the **Events** tab, type one row: all columns up to Objective 5.
    - Copy the **Activity Code** from the tracker.
+   - **Project Head:** for more than one, put `;` between names, for example
+     `Ana Cruz; Ben Santos; Carla Reyes`. Up to 16 fit in the signatures.
+     **Contact No** is for the main one.
    - Fill **End Date** only if the event lasts more than one day.
 2. Click a cell in that row, then **CISCO > 2. Prepare the selected event**.
 3. Send the **Form Link** to the project head, with the **Due Date**.
@@ -69,6 +72,26 @@ For a new school year, make a new main folder and paste its link, so the years d
 
 Use **CISCO > 4. Update status of all events** to see what is waiting or overdue.
 
+## Secretary's name
+
+The name typed in **Your name** in the form is printed above the **Secretary** signature line.
+So type the Secretary's name there, not the project head's. If someone else answers the form
+later, their name replaces it.
+
+In a form made earlier, add this as the question's description yourself.
+
+## Photos
+
+- At least **4** photos are needed. With fewer, the report shows **[MISSING]**.
+- Use an **even** number (4, 6, 8 or 10). **This is the Secretary's job to check.**
+  The system does not check it, and an odd photo leaves one empty space.
+- Photos are placed two per row.
+
+## Signature rows in the template
+
+The template shows many spare rows such as `{{SIGN_A1}}`. This is normal. Do not delete them.
+The finished report keeps only the rows it needs.
+
 ## Sending the form again
 
 One form serves all events. Each event only has its own link.
@@ -79,6 +102,8 @@ combines all the responses for that event:
 - **Text answers:** the newest answer to each question wins. A blank one keeps the earlier answer.
 - **Photos:** all uploads are added together. A second upload does not replace the first.
   To remove a wrong photo, put it in the Trash, then make the report again.
+  If you delete it forever, the report will keep saying "A photo could not be opened".
+  You can ignore that message for the photo you removed.
 
 ## Storage
 
@@ -105,11 +130,12 @@ combines all the responses for that event:
    - Challenges: `Projector was slow | Test it earlier`
    - Income: `Test funds | Fake advance | 1000`
    - Expenses: `OR-001 | Snacks | Fake biscuits | 750`
-   - Upload one or two test pictures.
+   - Upload four test pictures.
 3. **3. Make report**. Check:
    - Only the rating is missing, in yellow.
    - Total income ₱1,000.00, expenses ₱750.00, balance ₱250.00.
-   - The photos are in the report and in the event's **Photos** folder.
+   - The photos are in the report, two per row, and in the event's **Photos** folder.
+   - The signatures show your **Your name** answer as Secretary and all three test project heads.
 4. Send the form again with only the rating. Make the report again. Nothing is missing.
 5. Delete the test row and the test folder when you finish.
 

@@ -136,7 +136,8 @@ function createForm_() {
 
   form.addTextItem().setTitle(Q.id).setRequired(true)
     .setHelpText('Already filled in by the link you received. Do not change it.');
-  form.addTextItem().setTitle(Q.name).setRequired(true);
+  form.addTextItem().setTitle(Q.name).setRequired(true)
+    .setHelpText('Type the Secretary\'s name. It is printed above the Secretary signature line.');
   for (var i = 1; i <= MAX_OBJECTIVES; i++) {
     form.addParagraphTextItem().setTitle(Q.objective(i))
       .setHelpText('If this box is empty, skip it and the next question.');
@@ -169,7 +170,7 @@ function addTestEvent() {
     'Activity Code': 'TEST-0001',
     'Event Title': 'TEST - Sample Coding Night',
     'Nature of Activity': 'Scientia',
-    'Project Head': 'Juan Test Dela Cruz',
+    'Project Head': 'Juan Test Dela Cruz; Maria Test Santos; Pedro Test Reyes',
     'Contact No': '0900 000 0000',
     'Date': Utilities.parseDate('2026-12-10', TIME_ZONE, 'yyyy-MM-dd'),
     'Start Time': '1:00 PM',

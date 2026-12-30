@@ -24,6 +24,12 @@ function makeReportForSelectedEvent() {
   var body = doc.getBody();
   body.setMarginTop(36); // 0.5 inch
 
+  if (!body.findText('\\{\\{SIGN_HEAD\\}\\}')) {
+    doc.saveAndClose();
+    copy.setTrashed(true);
+    throw new Error('Your template is old. Upload the new Report_Template.docx and update Settings.');
+  }
+  removeSignatureSlots_(body, report.removeSlots);
   report.tables.forEach(function (table) { fillRows_(body, table.tokens, table.rows); });
   Object.keys(report.text).forEach(function (token) {
     replaceToken_(body, token, report.text[token]);
@@ -92,6 +98,21 @@ function trashFile_(id) {
   }
 }
 
+/** Each unused slot is three rows: space, names, role. */
+function removeSignatureSlots_(body, tokens) {
+  tokens.forEach(function (token) {
+    var found = body.findText('\\{\\{' + token + '\\}\\}');
+    if (!found) return;
+    var row = found.getElement();
+    while (row.getType() !== DocumentApp.ElementType.TABLE_ROW) row = row.getParent();
+    var table = row.asTableRow().getParentTable();
+    var index = table.getChildIndex(row);
+    table.removeRow(index + 1);
+    table.removeRow(index);
+    table.removeRow(index - 1);
+  });
+}
+
 /** Says why no photo was found. */
 function photoHint_(eventId) {
   var uploads = getForm_().getItems(FormApp.ItemType.FILE_UPLOAD);
@@ -140,27 +161,34 @@ function insertPhotos_(body, files) {
   var found = body.findText('\\{\\{PHOTOS\\}\\}');
   if (!found) return;
   var paragraph = found.getElement().getParent().asParagraph();
-  var index = body.getChildIndex(paragraph);
   var failed = 0;
-  var added = 0;
 
-  files.forEach(function (file) {
-    try {
-      var image = body.insertImage(index + added, file.getBlob());
-      var width = image.getWidth();
-      var height = image.getHeight();
-      var scale = Math.min(1, 450 / width, 320 / height);
-      image.setWidth(Math.round(width * scale)).setHeight(Math.round(height * scale));
-      added++;
-    } catch (e) {
-      failed++;
-    }
-  });
+  if (files.length) {
+    var empty = [];
+    for (var r = 0; r < Math.ceil(files.length / 2); r++) empty.push(['', '']);
+    var table = body.insertTable(body.getChildIndex(paragraph), empty);
+    table.setBorderWidth(0).setColumnWidth(0, 234).setColumnWidth(1, 234);
+
+    files.forEach(function (file, i) {
+      var line = table.getCell(Math.floor(i / 2), i % 2).getChild(0).asParagraph();
+      line.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      try {
+        var image = line.appendInlineImage(file.getBlob());
+        var width = image.getWidth();
+        var height = image.getHeight();
+        var scale = Math.min(1, 220 / width, 165 / height);
+        image.setWidth(Math.round(width * scale)).setHeight(Math.round(height * scale));
+      } catch (e) {
+        failed++;
+      }
+    });
+  }
 
   var note = !files.length ? missing('photos')
-    : failed ? missing(failed + ' photo(s) could not be added') : '';
+    : failed ? missing(failed + ' photo(s) could not be added')
+    : files.length < MIN_PHOTOS ? missing('at least ' + MIN_PHOTOS + ' photos') : '';
   replaceToken_(paragraph, 'PHOTOS', note);
-  if (added) removeBlankLines_(body, body.getChildIndex(paragraph) + 1);
+  if (files.length) removeBlankLines_(body, body.getChildIndex(paragraph) + 1);
 }
 
 function removeSpareRows_(body) {

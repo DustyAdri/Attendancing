@@ -141,7 +141,7 @@ function allAnswers_() {
     if (!id) return;
     var merged = byEvent[id] || (byEvent[id] = { photos: [], met: [] });
 
-    ['actual', 'summary', 'outcomes', 'challenges', 'comments', 'rating', 'learning',
+    ['name', 'actual', 'summary', 'outcomes', 'challenges', 'comments', 'rating', 'learning',
       'contribution', 'income', 'expenses'].forEach(function (key) {
       if (given[Q[key]] !== undefined) merged[key] = given[Q[key]];
     });
