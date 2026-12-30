@@ -58,6 +58,8 @@ For a new school year, make a new main folder and paste its link, so the years d
    - Copy the **Activity Code** from the tracker.
    - **Project Head:** for more than one, put `;` between names, for example
      `Ana Cruz; Ben Santos; Carla Reyes`. Up to 16 fit in the signatures.
+     Type them here in the Sheet, not in the form. Put the main head first: that name signs
+     beside the Secretary.
      **Contact No** is for the main one.
    - Fill **End Date** only if the event lasts more than one day.
 2. Click a cell in that row, then **CISCO > 2. Prepare the selected event**.
