@@ -4,6 +4,20 @@ var MIN_PHOTOS = 4;
 var SIGNATURE_PAIRS = 7; // spare two-name rows built into the template
 var MAX_HEADS = 2 + SIGNATURE_PAIRS * 2;
 
+// School days of notice needed before an activity (OSFA filing rules).
+var FILING_DAYS_IN_CAMPUS = 15;
+var FILING_DAYS_EARLY = 30; // off-campus, fundraising, and week-long
+
+var ACTIVITY_TYPES = {
+  strenuous: 'Sports / Strenuous',
+  practice: 'Practices',
+  symposium: 'Symposium / Training / Workshop',
+  partner: 'Collaboration with NGO / LGU',
+  ces: 'CES',
+  fundraising: 'Fundraising',
+  longRunning: 'Week-long or semester-long'
+};
+
 // School days of AY 2026-2027, from the academic calendar (checked by the Secretary).
 // "10-15" means the 10th to the 15th. Sundays are never listed.
 var CALENDAR_2026_2027 = {
@@ -256,6 +270,57 @@ function buildReport(event, answers, photoCount) {
     missingList: gaps,
     removeSlots: signatures.remove
   };
+}
+
+/**
+ * Which forms to fill and what to attach, from the requirements checklist.
+ * request = { offCampus, types (list of ACTIVITY_TYPES values), hasSpeaker }
+ */
+function requirements(request) {
+  var types = request.types || [];
+  function has(type) { return types.indexOf(type) !== -1; }
+  var physical = has(ACTIVITY_TYPES.strenuous) || has(ACTIVITY_TYPES.practice);
+  var off = !!request.offCampus;
+
+  var forms = ['Approval', 'AF1'];
+  if (has(ACTIVITY_TYPES.symposium) || (off && request.hasSpeaker)) forms.push('AF2');
+  if (physical || off) forms.push('AF3', 'AF4');
+  if (off) forms.push('AF5', 'AF6', 'AF7', 'AF8');
+
+  var attach = [];
+  if (physical || off) attach.push('Medical Clearance');
+  if (has(ACTIVITY_TYPES.strenuous) || off) attach.push('First Aider Certification');
+  if (has(ACTIVITY_TYPES.partner)) attach.push('Invitation Letter or Memorandum of Agreement');
+  if (off) attach.push('Consultation minutes', 'Course syllabus');
+  return { forms: forms, attach: attach };
+}
+
+/**
+ * Last day to file the forms. If two rules apply, the earlier date wins.
+ * Returns '' when the School Days list does not cover the period.
+ */
+function filingDeadline(startDate, schoolDays, request) {
+  if (!startDate || !schoolDays.length) return '';
+  var twoWeeks = 14 * 24 * 60 * 60 * 1000;
+  function time(day) { return new Date(day + 'T00:00:00Z').getTime(); }
+  if (time(startDate) - time(schoolDays[schoolDays.length - 1]) > twoWeeks) return '';
+
+  var types = request.types || [];
+  var early = request.offCampus || types.indexOf(ACTIVITY_TYPES.fundraising) !== -1;
+  var notice = early ? FILING_DAYS_EARLY : FILING_DAYS_IN_CAMPUS;
+  var before = schoolDays.filter(function (d) { return d < startDate; });
+  if (before.length < notice) return '';
+  var deadline = before[before.length - notice];
+
+  if (types.indexOf(ACTIVITY_TYPES.longRunning) !== -1) {
+    var semester = schoolDays.filter(function (d) {
+      return d.slice(0, 4) === startDate.slice(0, 4) && semesterName(d) === semesterName(startDate);
+    });
+    if (semester.length <= FILING_DAYS_EARLY) return '';
+    var latest = semester[FILING_DAYS_EARLY]; // 30th school day after the first one
+    if (latest < deadline) deadline = latest;
+  }
+  return deadline;
 }
 
 function eventStatus(info) {
