@@ -5,9 +5,7 @@ var TYPED_COLUMNS = ['Event ID', 'Activity Code', 'Event Title', 'Nature of Acti
   'Participants', 'Objective 1', 'Objective 2', 'Objective 3', 'Objective 4', 'Objective 5',
   'Campus', 'Activity Types', 'Submitted On'];
 var AUTO_COLUMNS = ['Due Date', 'Status', 'Missing Items', 'Form Link', 'Folder Link', 'Report Link',
-  'Filing Deadline', 'Request ID'];
-
-var NATURES = ['Scientia', 'Virtus', 'Devotio', 'Organizational Development', 'Special Interest'];
+  'Filing Deadline', 'Request ID', 'Activity Missing'];
 
 // Question titles. The script finds answers by these titles, so do not rename them.
 var Q = {
@@ -37,6 +35,7 @@ function onOpen() {
     .addItem('4. Update status of all events', 'updateAllStatus')
     .addSeparator()
     .addItem('5. Get new activity requests', 'importRequests')
+    .addItem('6. Make activity forms for the selected event', 'makeActivityForms')
     .addSeparator()
     .addItem('Add a fake test event', 'addTestEvent')
     .addToUi();
@@ -62,10 +61,16 @@ function setUp() {
     var requestForm = createRequestForm_();
     requestForm.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
     setSetting_(settings, REQUEST_FORM_SETTING, requestForm.getEditUrl());
+  } else {
+    addSecretaryQuestion_(FormApp.openById(idFromLink_(settingValue_(REQUEST_FORM_SETTING))));
   }
+  Object.keys(FORM_TEMPLATES).forEach(function (form) {
+    var name = FORM_TEMPLATES[form].setting;
+    if (!settingValue_(name)) setSetting_(settings, name, '');
+  });
   SpreadsheetApp.getUi().alert('Set up is done.\n\nIf this is the first time, still to do by hand:\n' +
     '1. Add the "Photos" file upload question to the report form.\n' +
-    '2. Upload the report template and paste its link in the Settings tab.\n\n' +
+    '2. Upload the templates and paste their links in the Settings tab.\n\n' +
     'See HANDOVER.md.');
 }
 

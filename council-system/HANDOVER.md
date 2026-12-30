@@ -85,7 +85,7 @@ In a form made earlier, add this as the question's description yourself.
 ## Photos
 
 - At least **4** photos are needed. With fewer, the report shows **[MISSING]**.
-- Use an **even** number (4, 6, 8 or 10). **This is the Secretary's job to check.**
+- Use an **even** number (4, 6, 8 or 10). **This is your job to check.**
   The system does not check it, and an odd photo leaves one empty space.
 - Photos are placed two per row.
 

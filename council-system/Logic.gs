@@ -325,6 +325,7 @@ function filingDeadline(startDate, schoolDays, request) {
 
 // Request form questions. The script finds answers by these titles, so do not rename them.
 var RQ = {
+  name: 'Your name',
   campus: 'Where is the activity?',
   address: 'Venue (complete address)',
   mapLink: 'Google Map location (link)',
@@ -417,6 +418,134 @@ function requestToRow(answers) {
     for (var i = 0; i < MAX_OBJECTIVES; i++) row['Objective ' + (i + 1)] = objectives[i] || '';
   }
   return row;
+}
+
+var ORG_NAME = 'Computer and Information Sciences Council (CISCO)';
+var NATURES = ['Scientia', 'Virtus', 'Devotio', 'Organizational Development', 'Special Interest'];
+var TARGETS = ['Student Leaders', 'Members only', 'USC Students', 'Open to all'];
+
+/** One row per line, parts split by "|": time | activity | description | person. */
+function parseProgram(value, label) {
+  var names = ['time', 'activity', 'description', 'person in charge'];
+  var result = { rows: [], problems: [] };
+  lines(value).forEach(function (line, index) {
+    var parts = line.split('|').map(clean);
+    var where = label + ' line ' + (index + 1);
+    if (parts.length !== names.length) {
+      result.problems.push(where + ' needs ' + names.length + ' parts split by |');
+      result.rows.push(['[CHECK LINE: ' + line + ']', '', '', '']);
+      return;
+    }
+    result.rows.push(parts.map(function (part, i) {
+      if (part) return part;
+      result.problems.push(where + ': no ' + names[i]);
+      return missing(names[i]);
+    }));
+  });
+  return result;
+}
+
+/**
+ * Everything the activity form templates need. "needs" comes from requirements().
+ * Only answered facts are used. The rest is marked as missing.
+ */
+function buildActivity(event, answers, needs) {
+  var gaps = [];
+  function need(value, label) {
+    var v = clean(value);
+    if (v) return v;
+    gaps.push(label);
+    return missing(label);
+  }
+  function tick(on) { return on ? '✓' : '  '; }
+  /** Ticks the chosen boxes. Nothing chosen counts as missing. */
+  function choose(tokens, choices, chosen, label) {
+    var any = false;
+    tokens.forEach(function (token, i) {
+      var on = chosen.indexOf(choices[i]) !== -1;
+      any = any || on;
+      text[token] = tick(on);
+    });
+    if (!any && label) gaps.push(label);
+  }
+
+  var heads = headList(event['Project Head']);
+  var types = splitTypes(event['Activity Types']);
+  var role = clean(answers.role);
+  var objectives = [];
+  for (var i = 1; i <= MAX_OBJECTIVES; i++) {
+    var objective = clean(event['Objective ' + i]);
+    if (objective) objectives.push((objectives.length + 1) + ') ' + objective);
+  }
+
+  var text = {
+    ORG: ORG_NAME,
+    CODE: need(event['Activity Code'], 'Activity Code'),
+    TITLE: need(event['Event Title'], 'Event Title'),
+    DATE: need(event['Date text'], 'Date'),
+    START: need(event['Start Time'], 'Start Time'),
+    END: need(event['End Time'], 'End Time'),
+    VENUE: need(event['Venue'], 'Venue'),
+    HEAD: need(heads.join(', '), 'Project Head'),
+    MAIN_HEAD: heads[0] || missing('Project Head'),
+    SECRETARY: need(answers.name, 'Secretary name ("Your name" in the request form)'),
+    CONTACT: need(event['Contact No'], 'Contact No'),
+    EXPECTED: need(answers.expected, 'Expected number of participants'),
+    RATIONALE: need(answers.rationale, 'Rationale'),
+    OBJECTIVES: need(objectives.join('\n'), 'Objectives'),
+    FUNDS: need(answers.funds, 'Source of funds'),
+    PARTNER: role === 'Co-organizer'
+      ? need(answers.partner, 'Partner organization') : clean(answers.partner),
+    ORGANIZER: role === 'Participant'
+      ? need(answers.organizer, 'Organizer of the activity') : clean(answers.organizer),
+    C_IN: tick(event['Campus'] === 'In-campus'),
+    C_OFF: tick(event['Campus'] === 'Off-campus')
+  };
+
+  choose(['C_CO', 'C_EXTRA'], ['Co-Curricular', 'Extra-Curricular'],
+    [clean(answers.category)], 'Category');
+  choose(['N_SCI', 'N_VIR', 'N_DEV', 'N_ORG', 'N_SPE'], NATURES,
+    [clean(event['Nature of Activity'])], 'Nature of Activity');
+  choose(['T_SPORT', 'T_SYMP', 'T_PARTNER', 'T_CES'],
+    [ACTIVITY_TYPES.strenuous, ACTIVITY_TYPES.symposium, ACTIVITY_TYPES.partner,
+      ACTIVITY_TYPES.ces], types);
+  choose(['R_ORG', 'R_CO', 'R_PART'], ['Organizer', 'Co-organizer', 'Participant'], [role],
+    'Role of the organization');
+  choose(['P_INT', 'P_EXT'], ['Internal', 'External'], [clean(answers.partnerKind)],
+    role === 'Co-organizer' ? 'Partner is internal or external' : '');
+  choose(['G_LEAD', 'G_MEM', 'G_USC', 'G_OPEN'], TARGETS,
+    clean(event['Participants']).split(',').map(clean), 'Target participants');
+
+  // "SDG 4: Quality Education" ticks box S4.
+  var sdgs = [].concat(answers.sdgs || []).map(function (s) {
+    return Number((String(s).match(/^SDG (\d+)/) || [])[1]);
+  });
+  for (var n = 1; n <= 17; n++) text['S' + n] = tick(sdgs.indexOf(n) !== -1);
+  if (!sdgs.length) gaps.push('Sustainable Development Goals');
+
+  // Attachment boxes on the Approval Form: what this activity has to attach.
+  for (var f = 1; f <= 8; f++) text['A_AF' + f] = tick(needs.forms.indexOf('AF' + f) !== -1);
+  function attached(name) { return tick(needs.attach.indexOf(name) !== -1); }
+  text.A_INV = attached('Invitation Letter or Memorandum of Agreement');
+  text.A_MED = attached('Medical Clearance');
+  text.A_AID = attached('First Aider Certification');
+
+  var program = [];
+  [1, 2, 3].forEach(function (day) {
+    var parsed = parseProgram(answers['program' + day], 'Program day ' + day);
+    gaps = gaps.concat(parsed.problems);
+    if (parsed.rows.length) program.push({ day: day, rows: parsed.rows });
+  });
+  if (!program.length) {
+    gaps.push('Program');
+    program.push({ day: 1, rows: [[missing('program'), '', '', '']] });
+  }
+
+  var budget = parseMoneyList(answers.budget, ['category', 'estimated cost'], 'Budget');
+  gaps = gaps.concat(budget.problems);
+  text.B_TOTAL = budget.total === null ? missing('total') : money(budget.total);
+
+  return { text: text, program: program, budget: budget.rows, missingList: gaps };
 }
 
 function eventStatus(info) {

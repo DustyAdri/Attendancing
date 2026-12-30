@@ -1,7 +1,7 @@
 // The Activity Request form: one form for every event, filled before the event.
 
 var REQUEST_FORM_SETTING = 'Request form link';
-var TARGETS = ['Student Leaders', 'Members only', 'USC Students', 'Open to all'];
+var SECRETARY_HELP = 'Type the Secretary\'s name. It is printed above the Secretary signature line.';
 var TRANSPORT = ['PUVs', 'Personal Vehicles by Students', 'USC Vehicle', 'Private Vehicles',
   'Franchisee', 'Travel & Tour Operator'];
 var SDGS = ['SDG 1: No Poverty', 'SDG 2: Zero Hunger', 'SDG 3: Good Health and Well-being',
@@ -54,6 +54,7 @@ function createRequestForm_() {
   short('course');
 
   var detailsPage = page('Activity details');
+  short('name', SECRETARY_HELP).setRequired(true);
   short('title').setRequired(true);
   pick('nature', NATURES);
   pick('category', ['Co-Curricular', 'Extra-Curricular']);
@@ -99,6 +100,15 @@ function createRequestForm_() {
     speaker.createChoice('No', FormApp.PageNavigationType.SUBMIT)
   ]);
   return form;
+}
+
+/** For a request form made earlier: puts "Your name" just above the activity title. */
+function addSecretaryQuestion_(form) {
+  var titles = form.getItems().map(function (item) { return item.getTitle(); });
+  if (titles.indexOf(RQ.name) !== -1) return;
+  var item = form.addTextItem().setTitle(RQ.name).setRequired(true).setHelpText(SECRETARY_HELP);
+  var at = titles.indexOf(RQ.title);
+  if (at !== -1) form.moveItem(item.getIndex(), at);
 }
 
 /** All request form answers, oldest first: { id, answers: {key: value} }. */
