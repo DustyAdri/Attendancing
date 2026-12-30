@@ -24,8 +24,7 @@ var Q = {
   contribution: 'How did this activity contribute to the holistic development of the participants ' +
     'and help in realizing the Carolinian vision and mission?',
   income: 'Income (one per line: source | description | amount) - or NONE',
-  expenses: 'Expenses (one per line: receipt no. | item | description | amount) - or NONE',
-  photos: 'Photos'
+  expenses: 'Expenses (one per line: receipt no. | item | description | amount) - or NONE'
 };
 
 function onOpen() {

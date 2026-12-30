@@ -104,7 +104,7 @@ If the dates are not there, the Due Date column says "No calendar for this date"
 |---|---|
 | No CISCO menu | Reload the Sheet. |
 | "The template is still a Word file" | Do set up step 4 again and use the Google Docs link. |
-| Photos are always missing | The question title must be exactly `Photos`. |
+| Photos are always missing | Read the reason in the message. The question type must be **File upload**, in the form linked in **Settings**. Send a new answer after adding it. |
 | Head's answers do not show | The Event ID must match. Do not rename form questions or Sheet column titles. |
 | Photo not added | Use JPG or PNG. iPhone HEIC photos must be added by hand. |
 

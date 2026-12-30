@@ -126,10 +126,16 @@ function allAnswers_() {
   var byEvent = {};
   getForm_().getResponses().forEach(function (response) {
     var given = {};
+    var uploads = [];
     response.getItemResponses().forEach(function (itemResponse) {
       var value = itemResponse.getResponse();
       if (value === null || value === undefined || String(value).trim() === '') return;
-      given[itemResponse.getItem().getTitle()] = value;
+      // Any file upload question counts as photos, whatever its title is.
+      if (itemResponse.getItem().getType() === FormApp.ItemType.FILE_UPLOAD) {
+        uploads = uploads.concat(value);
+      } else {
+        given[itemResponse.getItem().getTitle()] = value;
+      }
     });
     var id = String(given[Q.id] || '').trim().toUpperCase();
     if (!id) return;
@@ -142,7 +148,7 @@ function allAnswers_() {
     for (var i = 1; i <= MAX_OBJECTIVES; i++) {
       if (given[Q.met(i)] !== undefined) merged.met[i - 1] = given[Q.met(i)];
     }
-    [].concat(given[Q.photos] || []).forEach(function (fileId) {
+    uploads.forEach(function (fileId) {
       if (merged.photos.indexOf(fileId) === -1) merged.photos.push(fileId);
     });
   });

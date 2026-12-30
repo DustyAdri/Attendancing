@@ -15,6 +15,7 @@ function makeReportForSelectedEvent() {
   var photos = copyPhotos_(given.photos, folder);
   var report = buildReport(event, given, photos.images.length);
   var gaps = report.missingList.concat(photos.problems);
+  if (!given.photos.length) gaps.push(photoHint_(event['Event ID']));
 
   var stamp = Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd HHmm');
   var copy = template.makeCopy(
@@ -78,6 +79,14 @@ function fillRows_(body, tokens, rows) {
     tokens.forEach(function (token, c) { replaceToken_(copy, token, values[c]); });
   });
   row.removeFromParent();
+}
+
+/** Says why no photo was found. */
+function photoHint_(eventId) {
+  var uploads = getForm_().getItems(FormApp.ItemType.FILE_UPLOAD);
+  return uploads.length
+    ? 'No uploaded file in any form answer for ' + eventId
+    : 'The form in the Settings tab has no "File upload" question';
 }
 
 function copyPhotos_(fileIds, eventFolder) {
