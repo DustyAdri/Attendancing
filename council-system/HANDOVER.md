@@ -63,11 +63,31 @@ For a new school year, make a new main folder and paste its link, so the years d
 5. Open the **Report Link**. Yellow **[MISSING]** text shows what is not there.
    - Ask the head to open the same link and send only the missing answers.
      The newest answer for each question is used.
-   - Then make the report again. Each run makes a new file; older files stay.
+   - Then make the report again. The older report goes to the Trash (see below).
 6. When nothing is missing, print it and collect real signatures.
 7. Submit it to OSFA yourself. Then type the date in **Submitted On**.
 
 Use **CISCO > 4. Update status of all events** to see what is waiting or overdue.
+
+## Sending the form again
+
+One form serves all events. Each event only has its own link.
+
+The form does **not** show earlier answers again. When the report is made, the script
+combines all the responses for that event:
+
+- **Text answers:** the newest answer to each question wins. A blank one keeps the earlier answer.
+- **Photos:** all uploads are added together. A second upload does not replace the first.
+  To remove a wrong photo, put it in the Trash, then make the report again.
+
+## Storage
+
+- Photos are **moved** into the event's **Photos** folder, so each is stored once.
+  The report also has its own copy inside it.
+- Only the newest report is kept. The one in **Report Link** goes to the Trash when you make
+  a new one, **with any edits you typed in it**. You can restore it for 30 days.
+- If **Submitted On** is filled, the old report is not trashed.
+- Files in the Trash still use storage until they are deleted.
 
 ## Rules the system follows
 

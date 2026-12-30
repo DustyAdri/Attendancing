@@ -12,7 +12,7 @@ function makeReportForSelectedEvent() {
   var answers = allAnswers_();
   var given = answers[event['Event ID'].toUpperCase()] || { photos: [], met: [] };
   var folder = eventFolder_(event);
-  var photos = copyPhotos_(given.photos, folder);
+  var photos = movePhotos_(given.photos, folder);
   var report = buildReport(event, given, photos.images.length);
   var gaps = report.missingList.concat(photos.problems);
   if (!given.photos.length) gaps.push(photoHint_(event['Event ID']));
@@ -33,6 +33,9 @@ function makeReportForSelectedEvent() {
   highlightMissing_(body);
   doc.saveAndClose();
 
+  // A submitted report is kept as a record.
+  var oldId = idFromLink_(event['Report Link']);
+  if (oldId && !event['Submitted On']) trashFile_(oldId);
   writeCell_(event, 'Report Link', copy.getUrl());
   refreshStatus_(event, answers, schoolDays_());
   writeCell_(event, 'Missing Items', gaps.join('; '));
@@ -81,6 +84,14 @@ function fillRows_(body, tokens, rows) {
   row.removeFromParent();
 }
 
+function trashFile_(id) {
+  try {
+    DriveApp.getFileById(id).setTrashed(true);
+  } catch (e) {
+    // Already deleted, or owned by someone else: leave it.
+  }
+}
+
 /** Says why no photo was found. */
 function photoHint_(eventId) {
   var uploads = getForm_().getItems(FormApp.ItemType.FILE_UPLOAD);
@@ -89,7 +100,11 @@ function photoHint_(eventId) {
     : 'The form in the Settings tab has no "File upload" question';
 }
 
-function copyPhotos_(fileIds, eventFolder) {
+/**
+ * Moves uploaded photos into the event folder, so each photo is stored only once.
+ * A photo you put in the Trash is left out of the report.
+ */
+function movePhotos_(fileIds, eventFolder) {
   var result = { images: [], problems: [] };
   if (!fileIds.length) return result;
   var found = eventFolder.getFoldersByName('Photos');
@@ -98,11 +113,19 @@ function copyPhotos_(fileIds, eventFolder) {
   fileIds.forEach(function (id) {
     try {
       var file = DriveApp.getFileById(id);
-      var name = id.slice(0, 6) + ' ' + file.getName();
-      var existing = folder.getFilesByName(name);
-      var copy = existing.hasNext() ? existing.next() : file.makeCopy(name, folder);
-      if (/^image\/(jpeg|png|gif)$/.test(copy.getMimeType())) {
-        result.images.push(copy);
+      // Older versions copied photos under this name. Use that copy if it exists.
+      var copies = folder.getFilesByName(id.slice(0, 6) + ' ' + file.getName());
+      var photo = copies.hasNext() ? copies.next() : file;
+      if (photo.isTrashed()) return;
+      if (photo === file) {
+        try {
+          file.moveTo(folder);
+        } catch (e) {
+          result.problems.push('Photo "' + file.getName() + '" could not be moved to the event folder');
+        }
+      }
+      if (/^image\/(jpeg|png|gif)$/.test(photo.getMimeType())) {
+        result.images.push(photo);
       } else {
         result.problems.push('Photo "' + file.getName() + '" is not JPG or PNG, add it by hand');
       }
