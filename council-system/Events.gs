@@ -171,6 +171,7 @@ function refreshStatus_(event, answers, schoolDays) {
     today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')
   }));
   writeCell_(event, 'Missing Items', given ? report.missingList.join('; ') : 'No form answer yet');
+  writeFilingDeadline_(event, schoolDays);
 }
 
 function updateAllStatus() {

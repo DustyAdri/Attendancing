@@ -3,8 +3,9 @@ var TIME_ZONE = 'Asia/Manila';
 var TYPED_COLUMNS = ['Event ID', 'Activity Code', 'Event Title', 'Nature of Activity',
   'Project Head', 'Contact No', 'Date', 'End Date', 'Start Time', 'End Time', 'Venue',
   'Participants', 'Objective 1', 'Objective 2', 'Objective 3', 'Objective 4', 'Objective 5',
-  'Submitted On'];
-var AUTO_COLUMNS = ['Due Date', 'Status', 'Missing Items', 'Form Link', 'Folder Link', 'Report Link'];
+  'Campus', 'Activity Types', 'Submitted On'];
+var AUTO_COLUMNS = ['Due Date', 'Status', 'Missing Items', 'Form Link', 'Folder Link', 'Report Link',
+  'Filing Deadline', 'Request ID'];
 
 var NATURES = ['Scientia', 'Virtus', 'Devotio', 'Organizational Development', 'Special Interest'];
 
@@ -35,6 +36,8 @@ function onOpen() {
     .addItem('3. Make report for the selected event', 'makeReportForSelectedEvent')
     .addItem('4. Update status of all events', 'updateAllStatus')
     .addSeparator()
+    .addItem('5. Get new activity requests', 'importRequests')
+    .addSeparator()
     .addItem('Add a fake test event', 'addTestEvent')
     .addToUi();
 }
@@ -55,16 +58,44 @@ function setUp() {
     form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
     settings.getRange('B3').setValue(form.getEditUrl());
   }
-  SpreadsheetApp.getUi().alert('Set up is done.\n\nStill to do by hand:\n' +
-    '1. Add the "Photos" file upload question to the form.\n' +
+  if (!settingValue_(REQUEST_FORM_SETTING)) {
+    var requestForm = createRequestForm_();
+    requestForm.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+    setSetting_(settings, REQUEST_FORM_SETTING, requestForm.getEditUrl());
+  }
+  SpreadsheetApp.getUi().alert('Set up is done.\n\nIf this is the first time, still to do by hand:\n' +
+    '1. Add the "Photos" file upload question to the report form.\n' +
     '2. Upload the report template and paste its link in the Settings tab.\n\n' +
     'See HANDOVER.md.');
 }
 
+function setSetting_(sheet, name, value) {
+  var names = sheet.getDataRange().getDisplayValues().map(function (r) { return r[0]; });
+  var row = names.indexOf(name) + 1 || names.length + 1;
+  sheet.getRange(row, 1, 1, 2).setValues([[name, value]]);
+}
+
+/** For a Sheet set up earlier: new columns go at the end. Columns are found by name. */
+function addMissingColumns_(sheet) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+  TYPED_COLUMNS.concat(AUTO_COLUMNS).forEach(function (name) {
+    if (headers.indexOf(name) !== -1) return;
+    var column = headers.push(name);
+    if (column > sheet.getMaxColumns()) sheet.insertColumnAfter(sheet.getMaxColumns());
+    sheet.getRange(2, column, sheet.getMaxRows() - 1, 1).clearDataValidations().setNumberFormat('@');
+    sheet.getRange(1, column).setValue(name).setFontWeight('bold').setWrap(true)
+      .setBackground(AUTO_COLUMNS.indexOf(name) === -1 ? '#cfe2f3' : '#d9d9d9');
+  });
+}
+
 function setUpEventsTab_(ss) {
-  if (ss.getSheetByName('Events')) return;
+  var existing = ss.getSheetByName('Events');
+  if (existing) return addMissingColumns_(existing);
   var sheet = ss.insertSheet('Events', 0);
   var headers = TYPED_COLUMNS.concat(AUTO_COLUMNS);
+  if (headers.length > sheet.getMaxColumns()) {
+    sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
+  }
   sheet.getRange(1, 1, 1, headers.length).setValues([headers])
     .setFontWeight('bold').setBackground('#cfe2f3').setWrap(true);
   sheet.getRange(1, TYPED_COLUMNS.length + 1, 1, AUTO_COLUMNS.length).setBackground('#d9d9d9');
@@ -81,7 +112,11 @@ function setUpEventsTab_(ss) {
   ['Date', 'End Date', 'Submitted On'].forEach(function (name) {
     column(name).setDataValidation(dateRule).setNumberFormat('yyyy-mm-dd');
   });
-  column('Due Date').setNumberFormat('@');
+  ['Due Date', 'Activity Types', 'Filing Deadline', 'Request ID'].forEach(function (name) {
+    column(name).setNumberFormat('@');
+  });
+  column('Campus').setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['In-campus', 'Off-campus'], true).build());
   column('Nature of Activity').setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(NATURES, true).build());
 }

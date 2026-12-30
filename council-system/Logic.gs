@@ -323,6 +323,102 @@ function filingDeadline(startDate, schoolDays, request) {
   return deadline;
 }
 
+// Request form questions. The script finds answers by these titles, so do not rename them.
+var RQ = {
+  campus: 'Where is the activity?',
+  address: 'Venue (complete address)',
+  mapLink: 'Google Map location (link)',
+  faculty: 'Number of accompanying USC faculty or employees',
+  transport: 'Means of transportation',
+  vehicleNo: 'USC vehicle reservation number',
+  inCharge: 'Persons in charge',
+  special: 'Participants with disability or medical needs',
+  firstAidKit: 'Person assigned to the first aid kit',
+  firstAider: 'Trained first aider',
+  hospital1: 'Primary hospital near the venue',
+  hospital2: 'Tertiary hospital near the venue',
+  police: 'Police department near the venue',
+  fire: 'Fire department near the venue',
+  orientation: 'Pre-departure orientation',
+  contingency: 'Event contingency plan',
+  course: 'Course of the participants',
+  title: 'Activity title',
+  nature: 'Nature of activity',
+  category: 'Category',
+  types: 'Type of activity',
+  role: 'Role of the organization',
+  partner: 'Partner organization',
+  partnerKind: 'The partner organization is',
+  organizer: 'Organizer of the activity',
+  head: 'Project head(s)',
+  contact: 'Contact number of the main project head',
+  date: 'Date (first day)',
+  endDate: 'Last day',
+  start: 'Start time',
+  end: 'End time',
+  venue: 'Venue',
+  target: 'Target participants',
+  expected: 'Expected number of participants',
+  rationale: 'Rationale',
+  objectives: 'Objectives',
+  sdgs: 'Sustainable Development Goals supported',
+  program1: 'Program - day 1',
+  program2: 'Program - day 2',
+  program3: 'Program - day 3',
+  funds: 'Source of funds',
+  budget: 'Budget',
+  participants: 'Names of participants',
+  speaker: 'Is there a speaker?',
+  session: 'Session topic or title',
+  sessionRationale: 'Rationale of the session',
+  sessionObjectives: 'Objectives of the session',
+  speakerName: 'Speaker\'s full name',
+  speakerBackground: 'Speaker\'s background'
+};
+
+function splitTypes(value) {
+  return clean(value).split(';').map(clean).filter(function (t) { return t !== ''; });
+}
+
+/** "13:05" becomes "1:05 PM". Anything else is kept as typed. */
+function clockTime(value) {
+  var match = clean(value).match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return clean(value);
+  var hour = Number(match[1]);
+  return (hour % 12 || 12) + ':' + match[2] + (hour < 12 ? ' AM' : ' PM');
+}
+
+/**
+ * The Events tab cells that a request answer fills. Unanswered questions are
+ * left out, so they do not erase what is already in the row.
+ */
+function requestToRow(answers) {
+  var row = {};
+  function put(column, value) {
+    if (clean(value)) row[column] = clean(value);
+  }
+  put('Event Title', answers.title);
+  put('Nature of Activity', answers.nature);
+  put('Project Head', answers.head);
+  put('Contact No', answers.contact);
+  put('Date', answers.date);
+  put('End Date', answers.endDate);
+  put('Start Time', clockTime(answers.start));
+  put('End Time', clockTime(answers.end));
+  put('Venue', answers.venue);
+  put('Participants', [].concat(answers.target || []).join(', '));
+  put('Campus', answers.campus);
+  put('Activity Types', [].concat(answers.types || []).join('; '));
+
+  var objectives = lines(answers.objectives).map(function (line) {
+    return line.replace(/^(\d+[.)]|[-•*])\s+/, '');
+  });
+  if (objectives.length) {
+    for (var i = 0; i < MAX_OBJECTIVES; i++) row['Objective ' + (i + 1)] = objectives[i] || '';
+  }
+  return row;
+}
+
 function eventStatus(info) {
   if (info.submitted) return 'Submitted';
   var status = !info.hasResponse ? 'Waiting for form'
