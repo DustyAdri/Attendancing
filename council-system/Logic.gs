@@ -48,6 +48,35 @@ function expandCalendar(calendar) {
   return days;
 }
 
+/** The year a school year starts in. August to December of that year, then January to July. */
+function academicYear(isoDate) {
+  var year = Number(isoDate.slice(0, 4));
+  return Number(isoDate.slice(5, 7)) >= 8 ? year : year - 1;
+}
+
+/** August to July as month grids of six Sunday-to-Saturday weeks. Empty cells are ''. */
+function calendarMonths(startYear) {
+  var months = [];
+  for (var i = 0; i < 12; i++) {
+    var first = new Date(Date.UTC(startYear, 7 + i, 1));
+    var year = first.getUTCFullYear();
+    var month = first.getUTCMonth();
+    var length = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    var weeks = [];
+    for (var w = 0; w < 6; w++) {
+      var week = [];
+      for (var d = 0; d < 7; d++) {
+        var day = w * 7 + d - first.getUTCDay() + 1;
+        week.push(day < 1 || day > length ? ''
+          : new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10));
+      }
+      weeks.push(week);
+    }
+    months.push({ title: MONTHS[month].toUpperCase() + ' ' + year, weeks: weeks });
+  }
+  return months;
+}
+
 /**
  * The 6th school day after the event ends. Returns '' when the School Days
  * list does not cover that period. It never guesses.

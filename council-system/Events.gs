@@ -44,9 +44,8 @@ function selectedEvent_() {
 function schoolDays_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var tz = ss.getSpreadsheetTimeZone();
-  return ss.getSheetByName('School Days').getDataRange().getValues().slice(1)
-    .filter(function (r) { return r[0] instanceof Date; })
-    .map(function (r) { return Utilities.formatDate(r[0], tz, 'yyyy-MM-dd'); })
+  return schoolDayValues_(ss.getSheetByName('School Days'))
+    .map(function (day) { return Utilities.formatDate(day, tz, 'yyyy-MM-dd'); })
     .sort();
 }
 

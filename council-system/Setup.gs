@@ -49,6 +49,7 @@ function setUp() {
   setUpEventsTab_(ss);
   setUpSchoolDaysTab_(ss);
   var settings = setUpSettingsTab_(ss);
+  setUpTrackerTabs_(ss);
 
   if (!settingValue_('Main folder link')) {
     var folder = DriveApp.createFolder('Activity Approvals');
@@ -105,7 +106,10 @@ function addMissingColumns_(sheet) {
 
 function setUpEventsTab_(ss) {
   var existing = ss.getSheetByName('Events');
-  if (existing) return addMissingColumns_(existing);
+  if (existing) {
+    addMissingColumns_(existing);
+    return pinDeadline_(existing);
+  }
   var sheet = ss.insertSheet('Events', 0);
   var headers = TYPED_COLUMNS.concat(AUTO_COLUMNS);
   if (headers.length > sheet.getMaxColumns()) {
@@ -115,7 +119,6 @@ function setUpEventsTab_(ss) {
     .setFontWeight('bold').setBackground('#cfe2f3').setWrap(true);
   sheet.getRange(1, TYPED_COLUMNS.length + 1, 1, AUTO_COLUMNS.length).setBackground('#d9d9d9');
   sheet.setFrozenRows(1);
-  sheet.setFrozenColumns(3);
 
   var rows = sheet.getMaxRows() - 1;
   function column(name) { return sheet.getRange(2, headers.indexOf(name) + 1, rows, 1); }
@@ -134,18 +137,17 @@ function setUpEventsTab_(ss) {
     .requireValueInList(['In-campus', 'Off-campus'], true).build());
   column('Nature of Activity').setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(NATURES, true).build());
+  pinDeadline_(sheet);
 }
 
-function setUpSchoolDaysTab_(ss) {
-  if (ss.getSheetByName('School Days')) return;
-  var sheet = ss.insertSheet('School Days');
-  var values = expandCalendar(CALENDAR_2026_2027).map(function (day) {
-    return [Utilities.parseDate(day, TIME_ZONE, 'yyyy-MM-dd')];
-  });
-  sheet.getRange('A1').setValue('School Day').setFontWeight('bold');
-  sheet.getRange(2, 1, values.length, 1).setValues(values).setNumberFormat('yyyy-mm-dd (ddd)');
-  sheet.setColumnWidth(1, 160);
-  sheet.setFrozenRows(1);
+/** Puts Filing Deadline after Event Title, frozen, so it stays in view. */
+function pinDeadline_(sheet) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+  var from = headers.indexOf('Filing Deadline') + 1;
+  var to = headers.indexOf('Event Title') + 2;
+  sheet.setFrozenColumns(0);
+  if (from && from !== to) sheet.moveColumns(sheet.getRange(1, from), to);
+  sheet.setFrozenColumns(to);
 }
 
 function setUpSettingsTab_(ss) {

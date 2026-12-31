@@ -26,8 +26,8 @@ Sign in with the owner account first.
 1. **Sheet and scripts**
    - Make a new Google Sheet. Name it "CISCO Events".
    - Click **Extensions > Apps Script**.
-   - Make seven script files named `Logic`, `Setup`, `Events`, `Report`, `Requests`,
-     `ActivityForms`, `Permits`.
+   - Make eight script files named `Logic`, `Setup`, `Events`, `Report`, `Requests`,
+     `ActivityForms`, `Permits`, `Layout`.
      Copy the text of each `.gs` file in this folder into the file with the same name.
      Delete the empty `Code.gs`. Click Save.
    - Reload the Sheet. A **CISCO** menu appears.
@@ -74,6 +74,15 @@ Sign in with the owner account first.
 
 **If you set up before the activity forms were added:** paste all the scripts again, save,
 reload the Sheet, and run **1. Set up** again. It only adds what is missing.
+
+## Other tabs
+
+- **School Days:** a calendar from August to July. Shaded days are school days. The dates
+  used for counting are in the list in column AH. To change a day, edit the list, not the
+  calendar. Running **1. Set up** draws the calendar again, so do not type notes on this tab.
+- **In-Campus** and **Off-Campus:** the same layout as the Secretaries' Task Tracker. Fill
+  them by hand. The script does not write in them.
+- In **Events**, **Filing Deadline** is frozen beside the title, so it stays in view.
 
 ## Activity forms (before the event)
 
@@ -270,7 +279,8 @@ AF5 to AF8.
 
 ## Each new school year
 
-In the **School Days** tab, add the new school days under the old ones, one date per cell.
+In the **School Days** tab, add the new school days under the old ones in the list in
+column AH, one date per cell. Then run **CISCO > 1. Set up** to draw the new year's calendar.
 If the dates are not there, the Due Date column says "No calendar for this date".
 
 ## If something goes wrong
