@@ -329,6 +329,7 @@ var RQ = {
   campus: 'Where is the activity?',
   address: 'Venue (complete address)',
   mapLink: 'Google Map location (link)',
+  venueContact: 'Contact number of the venue',
   faculty: 'Number of accompanying USC faculty or employees',
   transport: 'Means of transportation',
   vehicleNo: 'USC vehicle reservation number',
@@ -420,6 +421,11 @@ function requestToRow(answers) {
   return row;
 }
 
+var TRANSPORT = ['PUVs', 'Personal Vehicles by Students', 'USC Vehicle', 'Private Vehicles',
+  'Franchisee', 'Travel & Tour Operator'];
+var TRANSPORT_TOKENS = ['TR_PUV', 'TR_OWN', 'TR_USC', 'TR_PRIV', 'TR_FRAN', 'TR_TOUR'];
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+  'September', 'October', 'November', 'December'];
 var ORG_NAME = 'Computer and Information Sciences Council (CISCO)';
 var NATURES = ['Scientia', 'Virtus', 'Devotio', 'Organizational Development', 'Special Interest'];
 var TARGETS = ['Student Leaders', 'Members only', 'USC Students', 'Open to all'];
@@ -598,7 +604,126 @@ function buildActivity(event, answers, needs) {
   });
   if (uses('AF4') && !anyKind) gaps.push('Type of activity on AF4 and AF5: tick it by hand');
 
-  return { text: text, program: program, budget: budget.rows, missingList: gaps };
+  // AF6: the date of each program day, counted from the first day of the event.
+  program.forEach(function (day) {
+    day.date = programDate(event.start, event.end, day.day);
+    if (day.date) return;
+    day.date = missing('date');
+    if (uses('AF6')) gaps.push('Date of program day ' + day.day + ' (check Date and End Date)');
+  });
+
+  // AF7 and AF8: off-campus
+  var trip = offCampusFields(event, answers);
+  Object.keys(trip.text).forEach(function (token) { text[token] = trip.text[token]; });
+  if (uses('AF7')) gaps = gaps.concat(trip.riskGaps);
+  var address = needFor('AF7', answers.address, 'Venue (complete address)');
+  var venue = clean(event['Venue']);
+  text.ADDRESS = address || missing('complete address');
+  text.DESTINATION = address && venue && address.toLowerCase().indexOf(venue.toLowerCase()) === -1
+    ? venue + ', ' + address : text.ADDRESS;
+  text.COURSE = needFor('AF8', answers.course, 'Course of the participants');
+  text.STUDENTS = people.length ? String(people.length) : text.EXPECTED;
+  if (uses('AF7') && people.length && clean(answers.expected) &&
+      Number(answers.expected) !== people.length) {
+    gaps.push('AF7 and AF8 say ' + people.length + ' students (your list), but the expected ' +
+      'number is ' + clean(answers.expected) + ': check');
+  }
+
+  return {
+    text: text, program: program, budget: budget.rows, persons: trip.persons, missingList: gaps
+  };
+}
+
+/** "2027-03-20" plus day 2 is "March 21, 2027". '' when that day is not part of the event. */
+function programDate(start, end, day) {
+  if (!start) return '';
+  var date = new Date(start + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + day - 1);
+  if (date.toISOString().slice(0, 10) > (end || start)) return '';
+  return MONTHS[date.getUTCMonth()] + ' ' + date.getUTCDate() + ', ' + date.getUTCFullYear();
+}
+
+/** The AF7 answers. One line of "a | b | c" is split into its parts. */
+function offCampusFields(event, answers) {
+  var text = {};
+  var gaps = [];
+  function split(value, names, label) {
+    var parts = clean(value).split('|').map(clean);
+    if (!clean(value)) gaps.push(label);
+    return names.map(function (name, i) {
+      if (parts[i]) return parts[i];
+      if (clean(value)) gaps.push(label + ': ' + name);
+      return missing(name);
+    });
+  }
+  function need(value, label) {
+    if (clean(value)) return clean(value);
+    gaps.push(label);
+    return missing(label);
+  }
+  function put(tokens, values) {
+    tokens.forEach(function (token, i) { text[token] = values[i]; });
+  }
+
+  text.MAP = need(answers.mapLink, 'Google Map location');
+  text.VENUE_NUM = need(answers.venueContact, 'Contact number of the venue');
+  text.FACULTY = need(answers.faculty, 'Number of accompanying USC faculty or employees');
+
+  var transport = [].concat(answers.transport || []);
+  TRANSPORT.forEach(function (choice, i) {
+    text[TRANSPORT_TOKENS[i]] = transport.indexOf(choice) !== -1 ? '✓' : '  ';
+  });
+  if (!transport.length) gaps.push('Means of transportation');
+  text.VEHICLE = transport.indexOf('USC Vehicle') !== -1
+    ? need(answers.vehicleNo, 'USC vehicle reservation number') : clean(answers.vehicleNo);
+
+  var special = clean(answers.special);
+  var none = /^(none|no)\.?$/i.test(special);
+  text.PWD_Y = special && !none ? '✓' : '  ';
+  text.PWD_N = none ? '✓' : '  ';
+  text.PWD = none ? '' : need(special, 'Participants with disability or medical needs (or NONE)');
+
+  put(['KIT_NAME', 'KIT_NUM'],
+    split(answers.firstAidKit, ['name', 'contact number'], 'Person assigned to the first aid kit'));
+  var aiders = lines(answers.firstAider);
+  var aiderParts = ['name', 'contact number', 'certificate expiry'];
+  var first = split(aiders[0], aiderParts, 'Trained first aider');
+  put(['AID1', 'AID1_EXP'], [first[0] + ' / ' + first[1], first[2]]);
+  text.AID2 = '';
+  text.AID2_EXP = '';
+  if (aiders[1]) {
+    var second = split(aiders[1], aiderParts, 'Second first aider');
+    put(['AID2', 'AID2_EXP'], [second[0] + ' / ' + second[1], second[2]]);
+  }
+  if (aiders.length > 2) gaps.push('Only 2 first aiders fit on AF7, add the others by hand');
+
+  [['H1', 'hospital1', 'Primary hospital'], ['H2', 'hospital2', 'Tertiary hospital'],
+    ['POL', 'police', 'Police department'], ['FIRE', 'fire', 'Fire department']]
+    .forEach(function (place) {
+      put([place[0], place[0] + '_ADDR', place[0] + '_NUM'],
+        split(answers[place[1]], ['name', 'address', 'contact number'], place[2]));
+    });
+  put(['ORI_VENUE', 'ORI_TIME'],
+    split(answers.orientation, ['venue', 'date and time'], 'Pre-departure orientation'));
+  text.CONTINGENCY = numbered(answers.contingency);
+  if (!text.CONTINGENCY) text.CONTINGENCY = need('', 'Event contingency plan');
+
+  // The form has a ready row for the Faculty Adviser. The others follow.
+  var adviser = null;
+  var persons = [];
+  lines(answers.inCharge).forEach(function (line, index) {
+    var cells = split(line, ['name', 'position or task', 'contact number'],
+      'Persons in charge line ' + (index + 1));
+    if (!adviser && /advis[eo]r/i.test(cells[1])) adviser = cells;
+    else persons.push(cells);
+  });
+  if (!lines(answers.inCharge).length) gaps.push('Persons in charge');
+  if (!adviser) gaps.push('Faculty Adviser name and contact in "Persons in charge"');
+  text.ADV_NAME = adviser ? adviser[0] : '';
+  text.ADV_NUM = adviser ? adviser[2] : '';
+  while (persons.length < 4) persons.push(['', '', '']);
+
+  return { text: text, persons: persons, riskGaps: gaps };
 }
 
 function unnumbered(value) {

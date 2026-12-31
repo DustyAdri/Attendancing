@@ -1,5 +1,4 @@
 // Fills the activity forms of one event, using the templates in the Settings tab.
-// Forms without a template here are only listed as "still to do".
 
 var FORM_TEMPLATES = {
   Approval: { setting: 'Approval Form template link', name: 'Activity Approval Form' },
@@ -7,7 +6,10 @@ var FORM_TEMPLATES = {
   AF2: { setting: 'AF2 template link', name: 'AF2 Speaker Profile' },
   AF3: { setting: 'AF3 template link', name: 'AF3 List of Participants' },
   AF4: { setting: 'AF4 template link', name: 'AF4 Parents Permit' },
-  AF5: { setting: 'AF5 template link', name: 'AF5 Adviser Commitment' }
+  AF5: { setting: 'AF5 template link', name: 'AF5 Adviser Commitment' },
+  AF6: { setting: 'AF6 template link', name: 'AF6 Event Itinerary' },
+  AF7: { setting: 'AF7 template link', name: 'AF7 Risk Assessment' },
+  AF8: { setting: 'AF8 template link', name: 'AF8 Certificate of Compliance' }
 };
 
 function makeActivityForms() {
@@ -28,11 +30,9 @@ function makeActivityForms() {
     hasSpeaker: answers.speaker === 'Yes'
   });
   // Check every template before creating anything.
-  var toFill = needs.forms.filter(function (f) { return FORM_TEMPLATES[f]; })
-    .map(function (f) {
-      return { form: FORM_TEMPLATES[f], template: formTemplate_(FORM_TEMPLATES[f].setting) };
-    });
-  var later = needs.forms.filter(function (f) { return !FORM_TEMPLATES[f]; });
+  var toFill = needs.forms.map(function (f) {
+    return { form: FORM_TEMPLATES[f], template: formTemplate_(FORM_TEMPLATES[f].setting) };
+  });
 
   var folder = eventFolder_(event);
   var needsPermits = needs.forms.indexOf('AF4') !== -1;
@@ -56,7 +56,6 @@ function makeActivityForms() {
   var message = 'Saved in the event folder:\n- ' +
     toFill.map(function (item) { return item.form.name; }).join('\n- ') +
     '\n\nFile by: ' + event['Filing Deadline'];
-  if (later.length) message += '\n\nNot filled by the script yet: ' + later.join(', ');
   if (needs.forms.indexOf('AF2') !== -1) {
     message += '\n\nInsert the speaker\'s photo into AF2 by hand.';
   }
@@ -105,6 +104,9 @@ function fillForm_(name, template, folder, event, built) {
     fillDayBlocks_(body, ['PG_TIME', 'PG_ACT', 'PG_DESC', 'PG_WHO'], built.program);
   }
   if (body.findText('\\{\\{B_CAT\\}\\}')) fillRows_(body, ['B_CAT', 'B_COST'], built.budget);
+  if (body.findText('\\{\\{PIC_NAME\\}\\}')) {
+    fillRows_(body, ['PIC_NAME', 'PIC_ROLE', 'PIC_NUM'], built.persons);
+  }
   Object.keys(built.text).forEach(function (token) {
     replaceToken_(body, token, built.text[token]);
   });
@@ -141,7 +143,9 @@ function fillDayBlocks_(body, tokens, days) {
   var at = first + 3;
 
   days.forEach(function (day) {
-    replaceToken_(table.insertTableRow(at++, dayRow.copy()), 'DAY', day.day);
+    var heading = table.insertTableRow(at++, dayRow.copy());
+    replaceToken_(heading, 'DAY', day.day);
+    replaceToken_(heading, 'DAY_DATE', day.date);
     table.insertTableRow(at++, headingRow.copy());
     day.rows.forEach(function (values) {
       var line = table.insertTableRow(at++, entryRow.copy());

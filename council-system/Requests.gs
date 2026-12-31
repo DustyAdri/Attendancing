@@ -2,8 +2,6 @@
 
 var REQUEST_FORM_SETTING = 'Request form link';
 var SECRETARY_HELP = 'Type the Secretary\'s name. It is printed above the Secretary signature line.';
-var TRANSPORT = ['PUVs', 'Personal Vehicles by Students', 'USC Vehicle', 'Private Vehicles',
-  'Franchisee', 'Travel & Tour Operator'];
 var SDGS = ['SDG 1: No Poverty', 'SDG 2: Zero Hunger', 'SDG 3: Good Health and Well-being',
   'SDG 4: Quality Education', 'SDG 5: Gender Equality', 'SDG 6: Clean Water and Sanitation',
   'SDG 7: Affordable and Clean Energy', 'SDG 8: Decent Work and Economic Growth',
@@ -38,10 +36,12 @@ function createRequestForm_() {
   var offPage = page('Off-campus details');
   long('address');
   short('mapLink');
+  short('venueContact');
   short('faculty');
   boxes('transport', TRANSPORT);
   short('vehicleNo');
-  long('inCharge', 'One per line: name | position or task | contact number');
+  long('inCharge', 'One per line: name | position or task | contact number. ' +
+    'Include one line with the position Faculty Adviser.');
   long('special', 'Arrangements for them, or NONE');
   short('firstAidKit', 'name | contact number');
   long('firstAider', 'One per line: name | contact number | certificate expiry');
@@ -109,6 +109,15 @@ function addSecretaryQuestion_(form) {
   var item = form.addTextItem().setTitle(RQ.name).setRequired(true).setHelpText(SECRETARY_HELP);
   var at = titles.indexOf(RQ.title);
   if (at !== -1) form.moveItem(item.getIndex(), at);
+}
+
+/** For a request form made earlier: puts the venue contact below the map link. */
+function addVenueContactQuestion_(form) {
+  var titles = form.getItems().map(function (item) { return item.getTitle(); });
+  if (titles.indexOf(RQ.venueContact) !== -1) return;
+  var item = form.addTextItem().setTitle(RQ.venueContact);
+  var at = titles.indexOf(RQ.mapLink);
+  if (at !== -1) form.moveItem(item.getIndex(), at + 1);
 }
 
 /** All request form answers, oldest first: { id, answers: {key: value} }. */

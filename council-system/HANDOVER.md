@@ -65,6 +65,9 @@ Sign in with the owner account first.
      | `AF3_Template.docx` | AF3 template link |
      | `AF4_Template.docx` | AF4 template link |
      | `AF5_Template.docx` | AF5 template link |
+     | `AF6_Template.docx` | AF6 template link |
+     | `AF7_Template.docx` | AF7 template link |
+     | `AF8_Template.docx` | AF8 template link |
 
    - These files have real officer and adviser names, so they are **not** on GitHub.
      Keep them in the council's Drive. Update the names in the Google Docs when officers change.
@@ -96,11 +99,22 @@ To fix an answer, send the request form again with the **same title and first da
 | Sports or strenuous, practices, or off-campus | AF3, AF4 |
 | Off-campus | AF5, AF6, AF7, AF8 |
 
-The script does **not** fill AF6, AF7 and AF8 yet. Fill them by hand.
+For off-campus events, type these in the request form like this:
+
+- **Persons in charge:** one per line, `name | position or task | contact number`. Include one
+  line with the position `Faculty Adviser`.
+- **First aid kit:** `name | contact number`
+- **First aider:** `name | contact number | certificate expiry` (AF7 has room for two)
+- **Hospitals, police, fire:** `name | address | contact number`
+- **Orientation:** `venue | date and time`
+
+AF6 dates each program day by counting from the first day, so fill **Last day** in the request
+form if the event has more than one day. AF7 and AF8 count students from your list of names.
 
 ### Do these by hand
 
 - Insert the speaker's photo into AF2.
+- On AF8, the Person-in-charge name, signatures, TIN numbers and notary part stay blank.
 - On AF4 and AF5, tick the boxes the script could not tick.
 - Attach what the message lists, such as Medical Clearance or First Aider Certification.
 - Limits: 60 names on AF3, 3 program days, 5 objectives.
@@ -249,6 +263,10 @@ combines all the responses for that event:
 4. Open the **Permit Link**. Type `Test, Ana` and upload any harmless picture.
 5. Run **7**. Check: 1 of 2 uploaded, and the picture is in **AF4 - Signed Parents Permits**.
 6. Delete the test row and the test folder when you finish. Delete the test answers in the forms.
+
+To test the off-campus forms, send the request form again with fake data: **Off-campus**, a new
+title, first date **2027-03-20**. The Filing Deadline is **2027-02-10**, and the folder also gets
+AF5 to AF8.
 
 ## Each new school year
 

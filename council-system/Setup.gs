@@ -64,7 +64,9 @@ function setUp() {
     requestForm.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
     setSetting_(settings, REQUEST_FORM_SETTING, requestForm.getEditUrl());
   } else {
-    addSecretaryQuestion_(FormApp.openById(idFromLink_(settingValue_(REQUEST_FORM_SETTING))));
+    var existing = FormApp.openById(idFromLink_(settingValue_(REQUEST_FORM_SETTING)));
+    addSecretaryQuestion_(existing);
+    addVenueContactQuestion_(existing);
   }
   if (!settingValue_(PERMIT_FORM_SETTING)) {
     var permitForm = createPermitForm_();
