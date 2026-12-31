@@ -1,6 +1,11 @@
-# CISCO Post-Activity Report system - Handover Guide
+# CISCO event paperwork system - Handover Guide
 
 For the Computer and Information Sciences Council (CISCO).
+
+It does two jobs:
+
+- **Before an event:** fills the activity forms (see **Activity forms**).
+- **After an event:** fills the post-activity report (see **Every event**).
 
 ## Which account should own it?
 
@@ -21,7 +26,8 @@ Sign in with the owner account first.
 1. **Sheet and scripts**
    - Make a new Google Sheet. Name it "CISCO Events".
    - Click **Extensions > Apps Script**.
-   - Make four script files named `Logic`, `Setup`, `Events`, `Report`.
+   - Make seven script files named `Logic`, `Setup`, `Events`, `Report`, `Requests`,
+     `ActivityForms`, `Permits`.
      Copy the text of each `.gs` file in this folder into the file with the same name.
      Delete the empty `Code.gs`. Click Save.
    - Reload the Sheet. A **CISCO** menu appears.
@@ -37,6 +43,93 @@ Sign in with the owner account first.
    - Upload `Report_Template.docx` to Drive. Open it, then **File > Save as Google Docs**.
    - Compare it with your old report: logo, tables, page size (8.5 x 13) and signature lines.
    - Copy the link of the Google Docs version. Paste it in **Settings > Report template link**.
+
+5. **Request form** (open the **Request form link** in **Settings**)
+   - Click **Publish** if you see it. In "Responders", choose who can answer.
+6. **Permit form** (open the **Permit form link** in **Settings**)
+   - **1. Set up** already made this form. You do not need to make it or know any event yet.
+     One form works for every event.
+   - Add a **File upload** question named `Signed permit`. Make it **required**.
+     A script cannot add this kind of question, so do it by hand. Do this **once**.
+   - Allow **Image** files only. A PDF cannot be added to the permit document.
+   - Click **Publish** if you see it. Students must sign in to Google to upload.
+7. **Activity form templates**
+   - Upload these to Drive. Open each one, then **File > Save as Google Docs**.
+   - Paste each Google Docs link in the matching row of **Settings**:
+
+     | File | Settings row |
+     |---|---|
+     | `Approval_Form_Template.docx` | Approval Form template link |
+     | `AF1_Template.docx` | AF1 template link |
+     | `AF2_Template.docx` | AF2 template link |
+     | `AF3_Template.docx` | AF3 template link |
+     | `AF4_Template.docx` | AF4 template link |
+     | `AF5_Template.docx` | AF5 template link |
+
+   - These files have real officer and adviser names, so they are **not** on GitHub.
+     Keep them in the council's Drive. Update the names in the Google Docs when officers change.
+
+**If you set up before the activity forms were added:** paste all the scripts again, save,
+reload the Sheet, and run **1. Set up** again. It only adds what is missing.
+
+## Activity forms (before the event)
+
+1. Send the **Request form link** to the project head, or fill it yourself. It asks first if
+   the activity is in-campus or off-campus, then shows only the questions needed.
+   **Your name** is the Secretary's name.
+2. Click **CISCO > 5. Get new activity requests**. The event is added to the **Events** tab,
+   with its **Filing Deadline**.
+3. Type the **Activity Code** from the tracker.
+4. Click a cell in that row, then **CISCO > 6. Make activity forms for the selected event**.
+5. Open the event folder. Read every form. Yellow **[MISSING]** text shows what is not there.
+6. Print, collect real signatures and file them yourself.
+
+To fix an answer, send the request form again with the **same title and first date**, then run
+**5** and **6** again. A blank answer keeps the earlier one.
+
+### Which forms are made
+
+| Activity | Forms |
+|---|---|
+| Every activity | Approval Form, AF1 |
+| Symposium, training or workshop, or off-campus with a speaker | AF2 |
+| Sports or strenuous, practices, or off-campus | AF3, AF4 |
+| Off-campus | AF5, AF6, AF7, AF8 |
+
+The script does **not** fill AF6, AF7 and AF8 yet. Fill them by hand.
+
+### Do these by hand
+
+- Insert the speaker's photo into AF2.
+- On AF4 and AF5, tick the boxes the script could not tick.
+- Attach what the message lists, such as Medical Clearance or First Aider Certification.
+- Limits: 60 names on AF3, 3 program days, 5 objectives.
+
+Making the forms again sends the older copies to the Trash, **with any edits you typed in them**.
+They are kept once **Submitted On** is filled. **Submitted On** is for the post-activity report
+only, so do not fill it when you file the activity forms.
+
+## Signed parents permits
+
+Needed when AF4 is needed. There is nothing new to make for each event.
+
+1. Run **6. Make activity forms**. It writes this event's link in the **Permit Link** column.
+2. Send students that link together with the **blank AF4**.
+3. Each student prints AF4, has a parent or guardian sign it, and uploads a photo through the
+   link. The name must be typed as `Last name, First name`, the same as in the request form.
+   They must not change the Event ID.
+4. Run **CISCO > 7. Check parents permits of the selected event**. It:
+   - moves the photos into the event's **Parents Permits** folder,
+   - adds them to **AF4 - Signed Parents Permits**, one per page, in the same order as AF3,
+   - lists who has not uploaded yet, and names that are not on the list.
+5. Open each photo and **check the signature**. The script cannot tell if a permit is signed.
+6. Run **6** again to update the ticks on AF3.
+
+- To remove a wrong permit, put the **photo** in the Trash, then run **7** again.
+- A file that is not JPG, PNG or GIF (such as a PDF or iPhone HEIC photo) is listed. Print it
+  separately.
+- The signed permits are kept in their own document, not inside the blank AF4. Never send
+  **AF4 - Signed Parents Permits** to students.
 
 ## Use your existing event folders
 
@@ -119,6 +212,10 @@ combines all the responses for that event:
 ## Rules the system follows
 
 - **Due date** = 6th school day after the last day of the event. Saturdays count.
+- **Filing deadline** = 15 school days before the event (in-campus), or 30 (off-campus and
+  fundraising). The day you file counts as one of them.
+- **Week-long or semester-long** activities: also no later than the 30th school day after the
+  first school day of the semester. The earlier date wins.
 - If OSFA marks a report **uncleared**, you have 4 days to send the missing documents.
   The system does not track this.
 - It never fills in missing facts, never signs and never submits.
@@ -141,6 +238,18 @@ combines all the responses for that event:
 4. Send the form again with only the rating. Make the report again. Nothing is missing.
 5. Delete the test row and the test folder when you finish.
 
+### Test the activity forms
+
+1. Open the Request Form. Answer with fake data: **In-campus**, type **Sports / Strenuous**,
+   first date **2027-03-20**, speaker **No**. Participants: `Test, Ana` and `Sample, Ben`,
+   one per line.
+2. **5. Get new activity requests**. Check: the Filing Deadline is **2027-03-02**.
+3. Type the Activity Code `TEST-0002`, then run **6**. Check: the event folder has the
+   Approval Form, AF1, AF3 and AF4.
+4. Open the **Permit Link**. Type `Test, Ana` and upload any harmless picture.
+5. Run **7**. Check: 1 of 2 uploaded, and the picture is in **AF4 - Signed Parents Permits**.
+6. Delete the test row and the test folder when you finish. Delete the test answers in the forms.
+
 ## Each new school year
 
 In the **School Days** tab, add the new school days under the old ones, one date per cell.
@@ -155,8 +264,12 @@ If the dates are not there, the Due Date column says "No calendar for this date"
 | Photos are always missing | Read the reason in the message. The question type must be **File upload**, in the form linked in **Settings**. Send a new answer after adding it. |
 | Head's answers do not show | The Event ID must match. Do not rename form questions or Sheet column titles. |
 | Photo not added | Use JPG or PNG. iPhone HEIC photos must be added by hand. |
+| "Paste the ... template link" | Paste that link in **Settings** (set up step 7). |
+| "Choose In-campus or Off-campus" | Fill the **Campus** column of that row. |
+| A permit does not show | The link must be the one for this event. Run **7** again. |
 
 ## Privacy
 
 The Sheet and folders hold names, phone numbers and photos of students.
 Share them only with officers and advisers who need them.
+Signed parents permits are personal data. Limit who can open the event folders.
