@@ -78,6 +78,7 @@ function setUp() {
     var name = FORM_TEMPLATES[form].setting;
     if (!settingValue_(name)) setSetting_(settings, name, '');
   });
+  nameResponseTabs_(ss);
   SpreadsheetApp.getUi().alert('Set up is done.\n\nIf this is the first time, still to do by hand:\n' +
     '1. Add the "Photos" file upload question to the report form.\n' +
     '   Do the same on the permit form, with a question named "Signed permit".\n' +

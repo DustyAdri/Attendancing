@@ -160,3 +160,23 @@ function setUpTrackerTabs_(ss) {
     body('Remarks', 2).setFontSize(10);
   });
 }
+
+/**
+ * Renames the "Form Responses 1" tabs after their forms. A tab you renamed yourself
+ * keeps its name.
+ */
+function nameResponseTabs_(ss) {
+  var names = {};
+  [['Form link', 'Report Responses'], [REQUEST_FORM_SETTING, 'Request Responses'],
+    [PERMIT_FORM_SETTING, 'Permit Responses']].forEach(function (form) {
+    var id = idFromLink_(settingValue_(form[0]));
+    if (id) names[id] = form[1];
+  });
+  SpreadsheetApp.flush(); // a form linked just now needs this before its tab shows
+  ss.getSheets().forEach(function (sheet) {
+    var url = sheet.getFormUrl();
+    if (!url || !/^Form Responses/i.test(sheet.getName())) return;
+    var name = names[FormApp.openByUrl(url).getId()];
+    if (name && !ss.getSheetByName(name)) sheet.setName(name);
+  });
+}

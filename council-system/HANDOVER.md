@@ -82,6 +82,8 @@ reload the Sheet, and run **1. Set up** again. It only adds what is missing.
   calendar. Running **1. Set up** draws the calendar again, so do not type notes on this tab.
 - **In-Campus** and **Off-Campus:** the same layout as the Secretaries' Task Tracker. Fill
   them by hand. The script does not write in them.
+- **Report Responses**, **Request Responses** and **Permit Responses:** the raw form
+  answers. **1. Set up** names these tabs. Do not edit them; the script reads the forms.
 - In **Events**, **Filing Deadline** is frozen beside the title, so it stays in view.
 
 ## Activity forms (before the event)
