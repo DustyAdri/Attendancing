@@ -423,6 +423,7 @@ function requestToRow(answers) {
 var ORG_NAME = 'Computer and Information Sciences Council (CISCO)';
 var NATURES = ['Scientia', 'Virtus', 'Devotio', 'Organizational Development', 'Special Interest'];
 var TARGETS = ['Student Leaders', 'Members only', 'USC Students', 'Open to all'];
+var PARTICIPANT_SLOTS = 60; // name rows on AF3
 
 /** One row per line, parts split by "|": time | activity | description | person. */
 function parseProgram(value, label) {
@@ -545,7 +546,104 @@ function buildActivity(event, answers, needs) {
   gaps = gaps.concat(budget.problems);
   text.B_TOTAL = budget.total === null ? missing('total') : money(budget.total);
 
+  // The next fields are only reported as missing if their form is needed.
+  function uses(form) { return needs.forms.indexOf(form) !== -1; }
+  function needFor(form, value, label) { return uses(form) ? need(value, label) : clean(value); }
+
+  // AF2: speaker
+  text.SPK_TITLE = needFor('AF2', answers.session, 'Session topic or title');
+  text.SPK_RATIONALE = needFor('AF2', answers.sessionRationale, 'Rationale of the session');
+  text.SPK_NAME = needFor('AF2', answers.speakerName, 'Speaker\'s full name');
+  text.SPK_BACK = needFor('AF2', answers.speakerBackground, 'Speaker\'s background');
+  var goals = unnumbered(answers.sessionObjectives);
+  text.SPK_OBJ1 = needFor('AF2', goals[0], 'Objectives of the session');
+  text.SPK_OBJ2 = goals[1] || '';
+  text.SPK_OBJ3 = goals[2] || '';
+  if (uses('AF2') && goals.length > 3) gaps.push('Only 3 session objectives fit on AF2');
+
+  // AF3: participants, sorted by last name ("Last name, First name")
+  var people = participantList(answers.participants);
+  var permits = permitStatus(answers.participants, answers.permits);
+  for (var p = 1; p <= PARTICIPANT_SLOTS; p++) {
+    text['NAME' + p] = people[p - 1] || '';
+    text['PERMIT' + p] = permits.marks[p - 1] ? '✓' : '';
+  }
+  text.TOTAL_PERMITS = people.length ? String(permits.done) : '';
+  if (uses('AF4') && permits.waiting.length) {
+    gaps.push('Signed parents permits: ' + permits.waiting.length + ' of ' + people.length +
+      ' not uploaded yet');
+  }
+  text.TOTAL_NAMES = people.length ? String(people.length)
+    : needFor('AF3', '', 'Names of participants');
+  if (uses('AF3')) {
+    if (people.length > PARTICIPANT_SLOTS) {
+      gaps.push('Only ' + PARTICIPANT_SLOTS + ' names fit on AF3, add the other ' +
+        (people.length - PARTICIPANT_SLOTS) + ' by hand');
+    }
+    if (people.some(function (name) { return name.indexOf(',') === -1; })) {
+      gaps.push('Some names on AF3 are not "Last name, First name", check the order');
+    }
+  }
+
+  // AF4 and AF5: type of activity. Other boxes on these forms are ticked by hand.
+  var kinds = {
+    K_CONF: ACTIVITY_TYPES.symposium, K_SPORT: ACTIVITY_TYPES.strenuous,
+    K_COMM: ACTIVITY_TYPES.ces, K_REHEARSE: ACTIVITY_TYPES.practice
+  };
+  var anyKind = false;
+  Object.keys(kinds).forEach(function (token) {
+    var on = types.indexOf(kinds[token]) !== -1;
+    anyKind = anyKind || on;
+    text[token] = tick(on);
+  });
+  if (uses('AF4') && !anyKind) gaps.push('Type of activity on AF4 and AF5: tick it by hand');
+
   return { text: text, program: program, budget: budget.rows, missingList: gaps };
+}
+
+function unnumbered(value) {
+  return lines(value).map(function (line) { return line.replace(/^(\d+[.)]|[-•*])\s+/, ''); });
+}
+
+/** Participant names in the order used on AF3. */
+function participantList(value) {
+  return unnumbered(value).sort(function (a, b) {
+    return a.toLowerCase().localeCompare(b.toLowerCase());
+  });
+}
+
+/** Compares names without minding capitals, dots or extra spaces. */
+function nameKey(name) {
+  return clean(name).toLowerCase().replace(/\./g, '').replace(/\s*,\s*/g, ',')
+    .replace(/\s+/g, ' ');
+}
+
+/** Sorts items by their place on the participant list. Other names go last. */
+function sortLikeList(items, participants) {
+  var listed = participantList(participants).map(nameKey);
+  function place(item) {
+    var at = listed.indexOf(nameKey(item.name));
+    return at === -1 ? listed.length : at;
+  }
+  return items.slice().sort(function (a, b) {
+    return place(a) - place(b) || nameKey(a.name).localeCompare(nameKey(b.name));
+  });
+}
+
+/** Who on the participant list has an uploaded permit. */
+function permitStatus(participants, uploaded) {
+  var people = participantList(participants);
+  var have = (uploaded || []).map(nameKey);
+  var listed = people.map(nameKey);
+  var marks = listed.map(function (key) { return have.indexOf(key) !== -1; });
+  return {
+    marks: marks,
+    done: marks.filter(function (m) { return m; }).length,
+    waiting: people.filter(function (name, i) { return !marks[i]; }),
+    unlisted: (uploaded || []).filter(function (name, i) {
+      return listed.indexOf(have[i]) === -1 && have.indexOf(have[i]) === i;
+    })
+  };
 }
 
 function eventStatus(info) {

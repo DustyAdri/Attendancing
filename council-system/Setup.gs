@@ -5,7 +5,8 @@ var TYPED_COLUMNS = ['Event ID', 'Activity Code', 'Event Title', 'Nature of Acti
   'Participants', 'Objective 1', 'Objective 2', 'Objective 3', 'Objective 4', 'Objective 5',
   'Campus', 'Activity Types', 'Submitted On'];
 var AUTO_COLUMNS = ['Due Date', 'Status', 'Missing Items', 'Form Link', 'Folder Link', 'Report Link',
-  'Filing Deadline', 'Request ID', 'Activity Missing'];
+  'Filing Deadline', 'Request ID', 'Activity Missing',
+  'Permit Link'];
 
 // Question titles. The script finds answers by these titles, so do not rename them.
 var Q = {
@@ -36,6 +37,7 @@ function onOpen() {
     .addSeparator()
     .addItem('5. Get new activity requests', 'importRequests')
     .addItem('6. Make activity forms for the selected event', 'makeActivityForms')
+    .addItem('7. Check parents permits of the selected event', 'checkPermits')
     .addSeparator()
     .addItem('Add a fake test event', 'addTestEvent')
     .addToUi();
@@ -64,12 +66,18 @@ function setUp() {
   } else {
     addSecretaryQuestion_(FormApp.openById(idFromLink_(settingValue_(REQUEST_FORM_SETTING))));
   }
+  if (!settingValue_(PERMIT_FORM_SETTING)) {
+    var permitForm = createPermitForm_();
+    permitForm.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+    setSetting_(settings, PERMIT_FORM_SETTING, permitForm.getEditUrl());
+  }
   Object.keys(FORM_TEMPLATES).forEach(function (form) {
     var name = FORM_TEMPLATES[form].setting;
     if (!settingValue_(name)) setSetting_(settings, name, '');
   });
   SpreadsheetApp.getUi().alert('Set up is done.\n\nIf this is the first time, still to do by hand:\n' +
     '1. Add the "Photos" file upload question to the report form.\n' +
+    '   Do the same on the permit form, with a question named "Signed permit".\n' +
     '2. Upload the templates and paste their links in the Settings tab.\n\n' +
     'See HANDOVER.md.');
 }

@@ -3,7 +3,11 @@
 
 var FORM_TEMPLATES = {
   Approval: { setting: 'Approval Form template link', name: 'Activity Approval Form' },
-  AF1: { setting: 'AF1 template link', name: 'AF1 Project Proposal' }
+  AF1: { setting: 'AF1 template link', name: 'AF1 Project Proposal' },
+  AF2: { setting: 'AF2 template link', name: 'AF2 Speaker Profile' },
+  AF3: { setting: 'AF3 template link', name: 'AF3 List of Participants' },
+  AF4: { setting: 'AF4 template link', name: 'AF4 Parents Permit' },
+  AF5: { setting: 'AF5 template link', name: 'AF5 Adviser Commitment' }
 };
 
 function makeActivityForms() {
@@ -12,7 +16,7 @@ function makeActivityForms() {
     throw new Error('Choose In-campus or Off-campus in the Campus column first.');
   }
   if (!event.start) throw new Error('Type the event Date first.');
-  if (event.headers.indexOf('Activity Missing') === -1) {
+  if (event.headers.indexOf('Permit Link') === -1) {
     throw new Error('Run "1. Set up" again. It adds the new column.');
   }
   ensureId_(event);
@@ -31,7 +35,17 @@ function makeActivityForms() {
   var later = needs.forms.filter(function (f) { return !FORM_TEMPLATES[f]; });
 
   var folder = eventFolder_(event);
+  var needsPermits = needs.forms.indexOf('AF4') !== -1;
+  var permitProblems = [];
+  if (needsPermits) {
+    writePermitLink_(event);
+    var permits = collectPermits_(event, folder);
+    answers.permits = permits.names;
+    permitProblems = permits.problems.concat(
+      makePermitDocument_(event, folder, permits.files, answers.participants));
+  }
   var built = buildActivity(event, answers, needs);
+  built.missingList = built.missingList.concat(permitProblems);
   toFill.forEach(function (item) {
     fillForm_(item.form.name, item.template, folder, event, built);
   });
@@ -43,6 +57,12 @@ function makeActivityForms() {
     toFill.map(function (item) { return item.form.name; }).join('\n- ') +
     '\n\nFile by: ' + event['Filing Deadline'];
   if (later.length) message += '\n\nNot filled by the script yet: ' + later.join(', ');
+  if (needs.forms.indexOf('AF2') !== -1) {
+    message += '\n\nInsert the speaker\'s photo into AF2 by hand.';
+  }
+  if (needsPermits) {
+    message += '\n\nSend students the link in the "Permit Link" column, with the blank AF4.';
+  }
   if (needs.attach.length) message += '\n\nAttach by hand: ' + needs.attach.join(', ');
   message += built.missingList.length
     ? '\n\nMISSING:\n- ' + built.missingList.join('\n- ')
@@ -92,11 +112,15 @@ function fillForm_(name, template, folder, event, built) {
   doc.saveAndClose();
 
   // Keep only the newest copy. After the event is submitted, keep them all.
-  if (event['Submitted On']) return;
+  if (!event['Submitted On']) trashOlder_(folder, prefix, copy.getId());
+}
+
+/** Moves to the Trash the files whose name starts with prefix, except keepId. */
+function trashOlder_(folder, prefix, keepId) {
   var files = folder.getFiles();
   while (files.hasNext()) {
     var file = files.next();
-    if (file.getName().indexOf(prefix) === 0 && file.getId() !== copy.getId()) {
+    if (file.getName().indexOf(prefix) === 0 && file.getId() !== keepId) {
       trashFile_(file.getId());
     }
   }
