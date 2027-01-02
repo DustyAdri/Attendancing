@@ -1,6 +1,4 @@
-# CISCO event paperwork system - Handover Guide
-
-For the Computer and Information Sciences Council (CISCO).
+# event paperwork system - Handover Guide
 
 It does two jobs:
 
@@ -8,11 +6,6 @@ It does two jobs:
 - **After an event:** fills the post-activity report (see **Every event**).
 
 ## Which account should own it?
-
-Use an account that belongs to the **council**, not to one person. Officers change every year.
-
-1. **Best:** a council account on the school domain. Ask OSFA or the school IT office.
-2. **If the school cannot give one:** a new Gmail made only for the council.
 
 Whoever owns the account owns the Sheet, the Form, the folders and the photos.
 Turn on 2-step verification. Keep the password with the President and the adviser.
